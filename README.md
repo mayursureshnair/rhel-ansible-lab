@@ -91,3 +91,8 @@ Three infrastructure monitors are configured in Datadog for all hosts:
 Alerting was tested on `host:i-00ca1417444222bf8`, confirming both **Warn** and **Recovered** email notifications from Datadog Alerting for High CPU User Time and Low Available Memory:
 
 ![Datadog Alerting email notifications showing Warn and Recovered alerts](screenshots/06-datadog-email-alerts.png)
+
+---
+This is an improved version of my previous project
+
+[Repository Link](https://github.com/mayursureshnair/ansible.git)
