@@ -1,0 +1,67 @@
+---
+# PLAY 1: Retrieve the API key
+- name: Retrieve Datadog API key
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Get API key from AWS Secrets Manager
+      ansible.builtin.command:
+        argv:
+          - aws
+          - secretsmanager
+          - get-secret-value
+          - --secret-id
+          - datadog/agent
+          - --region
+          - us-east-1
+          - --query
+          - SecretString
+          - --output
+          - text
+      register: datadog_secret
+      changed_when: false
+      no_log: true
+
+    - name: Store API key as an Ansible variable
+      ansible.builtin.set_fact:
+        datadog_api_key: "{{ (datadog_secret.stdout | from_json).api_key }}"
+      no_log: true
+
+
+# PLAY 2: Install Datadog on all three instances
+- name: Install Datadog Agent
+  hosts: all
+  become: yes
+  gather_facts: true
+
+  vars:
+    datadog_site: "us5.datadoghq.com"
+
+  tasks:
+    - name: Install Datadog Agent 7
+      ansible.builtin.shell:
+        cmd: bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
+      environment:
+        DD_API_KEY: "{{ hostvars['localhost'].datadog_api_key }}"
+        DD_SITE: "{{ datadog_site }}"
+      args:
+        creates: /opt/datadog-agent/bin/agent/agent
+      no_log: true
+
+    - name: Enable and start Datadog Agent
+      ansible.builtin.systemd_service:
+        name: datadog-agent
+        state: started
+        enabled: true
+
+    - name: Check Datadog Agent service status
+      ansible.builtin.command:
+        cmd: systemctl is-active datadog-agent
+      register: datadog_status
+      changed_when: false
+
+    - name: Display Agent status
+      ansible.builtin.debug:
+        msg: "Datadog Agent on {{ inventory_hostname }}: {{ datadog_status.stdout }}"
