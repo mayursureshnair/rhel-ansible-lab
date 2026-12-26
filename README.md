@@ -1,10 +1,15 @@
-# rhel-ansible-lab
+# Linux Fleet Management using Ansible and Datadog
 
-Infrastructure automation and observability lab on **Rocky Linux / RHEL** using **Ansible**, **AWS Secrets Manager**, and **Datadog**.
+Infrastructure automation and observability lab on **Rocky Linux / RHEL** using **Ansible**, **AWS Secrets Manager** and **Datadog**.
 
-## Architecture
+## Architecture Diagram 
 
 <img width="1536" height="1024" alt="rocky-ansible-datadog-architecture-final" src="https://github.com/user-attachments/assets/f688d098-6073-40ce-a27c-6008337b1869" />
+
+## Datadog Observabilty (Dashboard Overview)
+
+<img width="1024" height="1048" alt="unnamed" src="https://github.com/user-attachments/assets/0e6fd09d-732f-478f-825a-070504e1386b" />
+
 
 ---
 
@@ -55,7 +60,8 @@ ansible-playbook -i inventory.ini datadog.yml
 
 ![Datadog playbook syntax check, AWS Secrets Manager retrieval, and Agent 7 installation](screenshots/01-datadog-playbook-start.png)
 
-After the playbook finishes, `PLAY RECAP` confirms `failed=0` across `ansible-controller`, `localhost`, `rhel-node-01`, and `rhel-node-02`, and an ad-hoc Ansible command confirms `datadog-agent` is `active` on all hosts:
+After the playbook finishes, `PLAY RECAP` confirms `failed=0` across `ansible-controller(local)`, `rhel-node-01` and `rhel-node-02`. 
+An ad-hoc Ansible command confirms `datadog-agent` is `active` on all hosts:
 
 ```bash
 ansible all -i inventory.ini -m command -a "systemctl is-active datadog-agent" -b
