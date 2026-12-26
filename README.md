@@ -93,6 +93,8 @@ Alerting was tested on `host:i-00ca1417444222bf8`, confirming both **Warn** and 
 ![Datadog Alerting email notifications showing Warn and Recovered alerts](screenshots/06-datadog-email-alerts.png)
 
 ---
-This is an improved version of my previous project
+This is an improved version of my previous projects
 
-[Repository Link](https://github.com/mayursureshnair/ansible.git)
+[Previous Project Repository 1](https://github.com/mayursureshnair/ansible.git)
+
+[Previous Project Repository 2](https://github.com/mayursureshnair/datadog-ec2-monitoring.git)
