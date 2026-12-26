@@ -1,0 +1,63 @@
+---
+- name: Install Nginx on all servers
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+
+- name: Install Git and Docker on app server
+  hosts: app
+  become: true
+
+  tasks:
+    - name: Add Docker repository
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/centos/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+        mode: '0644'
+
+    - name: Install Git and Docker
+      ansible.builtin.dnf:
+        name:
+          - git
+          - docker-ce
+        state: present
+
+    - name: Start and enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+
+- name: Install PostgreSQL on private DB server
+  hosts: db
+  become: true
+
+  tasks:
+    - name: Install PostgreSQL server
+      ansible.builtin.dnf:
+        name: postgresql-server
+        state: present
+
+    - name: Initialize PostgreSQL
+      ansible.builtin.command:
+        cmd: postgresql-setup --initdb
+        creates: /var/lib/pgsql/data/PG_VERSION
+
+    - name: Start and enable PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true
